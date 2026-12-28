@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employers | Alumni Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    color: #263247;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 240px;
+    height: 100vh;
+    background: #172554;
+    color: white;
+    padding: 30px 20px;
+}
+
+.sidebar h2 {
+    margin-bottom: 35px;
+    font-size: 21px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 7px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #334e91;
+    color: white;
+}
+
+.logout {
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    width: 200px;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 35px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 28px;
+}
+
+.add-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.search {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d6dce8;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.table-box {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background: #eff4ff;
+}
+
+.edit-btn, .delete-btn {
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.edit-btn {
+    background: #0d9488;
+}
+
+.delete-btn {
+    background: #dc3545;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    width: 420px;
+    max-width: 100%;
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.save-btn, .cancel-btn {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+}
+
+.save-btn {
+    background: #2563eb;
+}
+
+.cancel-btn {
+    background: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>🎓 Alumni System</h2>
+
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="dashboard.html">👥 Alumni Records</a>
+    <a href="batches.html">🎓 Batches</a>
+    <a href="employers.html" class="active">🏢 Employers</a>
+
+    <button class="logout" onclick="logoutAdmin()">↪ Logout</button>
+</aside>
+
+<main class="main">
+
+    <div class="header">
+        <h1>Employers Management</h1>
+        <button class="add-btn" onclick="openModal()">+ Add Employer</button>
+    </div>
+
+    <input
+        type="text"
+        class="search"
+        id="searchInput"
+        placeholder="Search employers..."
+        onkeyup="searchEmployers()"
+    >
+
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Company Name</th>
+                    <th>Industry</th>
+                    <th>Location</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="employerTable">
+                <tr><td colspan="5">Loading employers...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<div class="modal" id="employerModal">
+    <div class="modal-content">
+        <h2 id="modalTitle">Add Employer</h2>
+
+        <input type="hidden" id="employerId">
+
+        <input type="text" id="companyName"
+               placeholder="Company Name">
+
+        <input type="text" id="industry"
+               placeholder="Industry">
+
+        <input type="text" id="location"
+               placeholder="Location">
+
+        <button class="save-btn" onclick="saveEmployer()">Save Employer</button>
+        <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+let employers = [];
+
+async function loadEmployers() {
+    try {
+        const response = await fetch("/api/employers");
+
+        if (!response.ok) {
+            throw new Error("Could not load employers");
+        }
+
+        employers = await response.json();
+        displayEmployers(employers);
+
+    } catch (error) {
+        document.getElementById("employerTable").innerHTML =
+            '<tr><td colspan="5">Unable to load employers. Please refresh the page.</td></tr>';
+        console.error(error);
+    }
+}
+
+function displayEmployers(data) {
+    const table = document.getElementById("employerTable");
+    table.innerHTML = "";
+
+    if (data.length === 0) {
+        table.innerHTML =
+            '<tr><td colspan="5">No employers added yet.</td></tr>';
+        return;
+    }
+
+    data.forEach(employer => {
+        const row = document.createElement("tr");
+
+        [employer.id, employer.company_name,
+         employer.industry, employer.location].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.className = "edit-btn";
+        edit.onclick = () => editEmployer(employer.id);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "delete-btn";
+        remove.onclick = () => deleteEmployer(employer.id);
+
+        actions.appendChild(edit);
+        actions.appendChild(remove);
+        row.appendChild(actions);
+        table.appendChild(row);
+    });
+}
+
+function openModal() {
+    document.getElementById("modalTitle").textContent = "Add Employer";
+    document.getElementById("employerId").value = "";
+    document.getElementById("companyName").value = "";
+    document.getElementById("industry").value = "";
+    document.getElementById("location").value = "";
+
+    document.getElementById("employerModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("employerModal").style.display = "none";
+}
+
+async function saveEmployer() {
+    const id = document.getElementById("employerId").value;
+
+    const employer = {
+        companyName: document.getElementById("companyName").value.trim(),
+        industry: document.getElementById("industry").value.trim(),
+        location: document.getElementById("location").value.trim()
+    };
+
+    if (!employer.companyName || !employer.industry || !employer.location) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            id ? `/api/employers/${id}` : "/api/employers",
+            {
+                method: id ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(employer)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Save failed");
+        }
+
+        closeModal();
+        await loadEmployers();
+        alert(id ? "Employer updated successfully!" : "Employer added successfully!");
+
+    } catch (error) {
+        alert("Unable to save employer. Please try again.");
+        console.error(error);
+    }
+}
+
+function editEmployer(id) {
+    const employer = employers.find(item => item.id === id);
+
+    if (!employer) return;
+
+    document.getElementById("modalTitle").textContent = "Edit Employer";
+    document.getElementById("employerId").value = employer.id;
+    document.getElementById("companyName").value = employer.company_name ?? "";
+    document.getElementById("industry").value = employer.industry ?? "";
+    document.getElementById("location").value = employer.location ?? "";
+
+    document.getElementById("employerModal").style.display = "flex";
+}
+
+async function deleteEmployer(id) {
+    if (!confirm("Are you sure you want to delete this employer?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/employers/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Delete failed");
+        }
+
+        await loadEmployers();
+        alert("Employer deleted successfully!");
+
+    } catch (error) {
+        alert("Unable to delete employer.");
+        console.error(error);
+    }
+}
+
+function searchEmployers() {
+    const keyword = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    const filtered = employers.filter(employer =>
+        [employer.company_name, employer.industry, employer.location]
+            .some(value => String(value ?? "").toLowerCase().includes(keyword))
+    );
+
+    displayEmployers(filtered);
+}
+
+function logoutAdmin() {
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = "/logout";
+    document.body.appendChild(form);
+    form.submit();
+}
+
+loadEmployers();
+</script>
+
+</body>
+</html>

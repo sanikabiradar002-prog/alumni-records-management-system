@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alumni Portal | Admin Dashboard</title>
+
+<style>
+:root {
+    --navy: #172554;
+    --blue: #2563eb;
+    --light: #f4f7fc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --red: #dc2626;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: var(--light);
+    color: var(--text);
+}
+
+/* Sidebar */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 255px;
+    height: 100vh;
+    background: var(--navy);
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+    padding: 5px 10px 35px;
+}
+
+.logo span {
+    color: #93c5fd;
+}
+
+.menu-title {
+    color: #94a3b8;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 13px 14px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #29447f;
+    color: white;
+}
+
+.sidebar a span {
+    margin-right: 10px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.logout {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #52658e;
+    border-radius: 8px;
+    background: #263b68;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.logout:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* Main area */
+
+.main {
+    margin-left: 255px;
+    padding: 30px 35px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+    color: var(--navy);
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.admin-label {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    color: var(--navy);
+}
+
+/* Statistics */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: #eff6ff;
+    color: var(--blue);
+    border-radius: 10px;
+    font-size: 21px;
+}
+
+.card h2 {
+    font-size: 31px;
+    color: var(--navy);
+    margin-top: 17px;
+}
+
+/* Records section */
+
+.content {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.content-header h2 {
+    color: var(--navy);
+    font-size: 20px;
+}
+
+.record-count {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.primary:hover {
+    background: #1d4ed8;
+}
+
+.search {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.search:focus,
+.modal-box input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+    padding: 15px 13px;
+}
+
+td {
+    padding: 16px 13px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.batch-tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.edit, .delete {
+    padding: 8px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin: 2px;
+}
+
+.edit {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.delete {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px;
+}
+
+.status {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+/* Modal */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal-box {
+    background: white;
+    width: 460px;
+    max-width: 100%;
+    padding: 28px;
+    border-radius: 13px;
+}
+
+.modal-box h2 {
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.modal-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.modal-box label {
+    display: block;
+    margin: 14px 0 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-box input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.cancel {
+    background: #e2e8f0;
+    color: var(--text);
+}
+
+/* Responsive */
+
+@media(max-width: 900px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .main {
+        margin-left: 210px;
+        padding: 25px 20px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .logo {
+        padding-bottom: 15px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px 14px;
+    }
+
+    .topbar,
+    .content-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">🎓 Alumni <span>Portal</span></div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="dashboard.html" class="active">
+        <span>▦</span> Dashboard
+    </a>
+
+    <a href="alumni.html">
+    <span>👥</span> Alumni Records
+    </a>
+
+
+    <a href="batches.html">
+        <span>🎓</span> Batches
+    </a>
+
+    <a href="employers.html">
+        <span>🏢</span> Employers
+    </a>
+
+    <div class="sidebar-bottom">
+        <button class="logout" onclick="logoutAdmin()">
+            ↪ &nbsp; Logout
+        </button>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">
+                Manage alumni information and records
+            </p>
+        </div>
+
+        <div class="admin-label">
+            👤 Administrator
+        </div>
+    </header>
+
+    <section class="cards">
+
+        <div class="card">
+            <div class="card-top">
+                <p class="card-title">Total Alumni</p>
+                <div class="card-icon">👥</div>
+            </div>
+            <h2 id="totalAlumni">0</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <p class="card-title">Total Batches</p>
+                <div class="cards-icon">🎓</div>
+            </div>
+            <h2 id="totalBatches">0</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <p class="card-title">Total Employers</p>
+                <div class="card-icon">🏢</div>
+            </div>
+            <h2 id="totalEmployers">0</h2>
+        </div>
+
+    </section>
+
+    <section class="content" id="records">
+
+        <div class="content-header">
+            <div>
+                <h2>Alumni Directory</h2>
+                <p class="record-count" id="recordCount">
+                    Loading records...
+                </p>
+            </div>
+
+            <button class="primary" onclick="openAddForm()">
+                + Add New Alumni
+            </button>
+        </div>
+
+        <input
+            type="search"
+            class="search"
+            id="searchInput"
+            placeholder="Search by name, email, batch or company..."
+            oninput="displayAlumni()"
+        >
+
+        <p id="status" class="status"></p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Batch</th>
+                        <th>Company</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="alumniTable">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading alumni records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Add/Edit Modal -->
+
+<div class="modal" id="alumniModal">
+    <div class="modal-box">
+
+        <h2 id="formTitle">Add New Alumni</h2>
+        <p class="modal-subtitle">
+            Enter the alumni information below.
+        </p>
+
+        <form id="alumniForm">
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" required maxlength="100">
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required maxlength="150">
+
+            <label for="batch">Graduation Batch</label>
+            <input type="text" id="batch" required maxlength="20"
+                   placeholder="Example: 2024">
+
+            <label for="company">Company / Employer</label>
+            <input type="text" id="company" required maxlength="150">
+
+            <div class="modal-actions">
+                <button type="button" class="cancel"
+                        onclick="closeForm()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary">
+                    Save Record
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+
+const API = "/api/alumni";
+
+let alumni = [];
+let editId = null;
+
+const table = document.getElementById("alumniTable");
+const modal = document.getElementById("alumniModal");
+const form = document.getElementById("alumniForm");
+const statusMessage = document.getElementById("status");
+
+// LOGOUT
+
+async function logoutAdmin() {
+
+    if (!confirm("Are you sure you want to logout?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        if (response.ok || response.redirected) {
+            window.location.replace("/login.html?logout=true");
+        } else {
+            alert("Logout failed. Please try again.");
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to logout. Please try again.");
+    }
+}
+
+// LOAD ALUMNI
+
+async function loadAlumni() {
+
+    statusMessage.textContent = "Loading alumni records...";
+
+    try {
+
+        const response = await fetch(API);
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load records");
+        }
+
+        alumni = await response.json();
+
+        displayAlumni();
+        updateStatistics();
+
+        statusMessage.textContent = "";
+
+    } catch (error) {
+
+        console.error(error);
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    Unable to connect to backend.
+                    Please check Spring Boot and MySQL.
+                </td>
+            </tr>
+        `;
+
+        statusMessage.textContent =
+            "Backend connection failed.";
+
+        document.getElementById("recordCount").textContent =
+            "Records unavailable";
+    }
+}
+
+// DISPLAY ALUMNI
+
+function displayAlumni() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value.trim()
+        .toLowerCase();
+
+    const filtered = alumni.filter(person => {
+
+        return [
+            person.name,
+            person.email,
+            person.batch,
+            person.company
+        ].some(value =>
+            String(value ?? "").toLowerCase().includes(search)
+        );
+
+    });
+
+    document.getElementById("recordCount").textContent =
+        `${filtered.length} record(s) found`;
+
+    table.innerHTML = "";
+
+    if (filtered.length === 0) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    No alumni records found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    filtered.forEach(person => {
+
+        const row = document.createElement("tr");
+
+        const idCell = document.createElement("td");
+        idCell.textContent = person.id;
+        row.appendChild(idCell);
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = person.name ?? "";
+        row.appendChild(nameCell);
+
+        const emailCell = document.createElement("td");
+        emailCell.textContent = person.email ?? "";
+        row.appendChild(emailCell);
+
+        const batchCell = document.createElement("td");
+        const batchTag = document.createElement("span");
+        batchTag.className = "batch-tag";
+        batchTag.textContent = person.batch ?? "";
+        batchCell.appendChild(batchTag);
+        row.appendChild(batchCell);
+
+        const companyCell = document.createElement("td");
+        companyCell.textContent = person.company ?? "";
+        row.appendChild(companyCell);
+
+        const actions = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.className = "edit";
+        editButton.onclick = () => editAlumni(person.id);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete";
+        deleteButton.onclick = () => deleteAlumni(person.id);
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        row.appendChild(actions);
+        table.appendChild(row);
+
+    });
+}
+
+// STATISTICS
+
+function updateStatistics() {
+
+    document.getElementById("totalAlumni").textContent =
+        alumni.length;
+
+    const batches = new Set(
+        alumni.map(person => person.batch?.trim()).filter(Boolean)
+    );
+
+    const employers = new Set(
+        alumni.map(person => person.company?.trim()).filter(Boolean)
+    );
+
+    document.getElementById("totalBatches").textContent =
+        batches.size;
+
+    document.getElementById("totalEmployers").textContent =
+        employers.size;
+}
+
+// OPEN ADD FORM
+
+function openAddForm() {
+
+    editId = null;
+    form.reset();
+
+    document.getElementById("formTitle").textContent =
+        "Add New Alumni";
+
+    modal.style.display = "flex";
+}
+
+// CLOSE FORM
+
+function closeForm() {
+
+    modal.style.display = "none";
+    form.reset();
+    editId = null;
+}
+
+// EDIT ALUMNI
+
+function editAlumni(id) {
+
+    const person = alumni.find(
+        p => String(p.id) === String(id)
+    );
+
+    if (!person) return;
+
+    editId = id;
+
+    document.getElementById("formTitle").textContent =
+        "Edit Alumni Details";
+
+    document.getElementById("name").value = person.name ?? "";
+    document.getElementById("email").value = person.email ?? "";
+    document.getElementById("batch").value = person.batch ?? "";
+    document.getElementById("company").value = person.company ?? "";
+
+    modal.style.display = "flex";
+}
+
+// SAVE ALUMNI
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const data = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        batch: document.getElementById("batch").value.trim(),
+        company: document.getElementById("company").value.trim()
+    };
+
+    if (Object.values(data).some(value => !value)) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    const isEditing = editId !== null;
+
+    const url = isEditing
+        ? `${API}/${editId}`
+        : API;
+
+    try {
+
+        const response = await fetch(url, {
+            method: isEditing ? "PUT" : "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(data)
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Save operation failed");
+        }
+
+        alert(isEditing
+            ? "Alumni updated successfully!"
+            : "Alumni added successfully!");
+
+        closeForm();
+
+        await loadAlumni();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to save alumni. Please check the backend.");
+
+    }
+
+});
+
+// DELETE ALUMNI
+
+async function deleteAlumni(id) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this alumni record?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+
+        const response = await fetch(`${API}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Delete operation failed");
+        }
+
+        alert("Alumni deleted successfully!");
+
+        await loadAlumni();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to delete alumni record.");
+
+    }
+}
+
+// CLOSE MODAL ON OUTSIDE CLICK
+
+modal.addEventListener("click", function(event) {
+
+    if (event.target === modal) {
+        closeForm();
+    }
+
+});
+function showAlumniRecords(event) {
+    event.preventDefault();
+
+    document.getElementById("records").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+// INITIAL LOAD
+
+loadAlumni();
+
+</script>
+
+</body>
+</html>
